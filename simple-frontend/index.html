@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .navbar {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links button,
+        .nav-links a {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links button:hover,
+        .nav-links a:hover {
+            color: #ff6b6b;
+        }
+
+        .logout-btn {
+            background-color: #ff6b6b !important;
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .logout-btn:hover {
+            background-color: #ff5252 !important;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .error {
+            background-color: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background-color: #efe;
+            color: #3c3;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 4rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .auth-container h1 {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff5252;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .restaurants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .restaurant-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #ff6b6b, #ffb700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .restaurant-info {
+            padding: 1rem;
+        }
+
+        .restaurant-info h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .restaurant-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #ffb700, #ff9800);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .menu-item-info {
+            padding: 1rem;
+        }
+
+        .menu-item-info h4 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-item-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .cart-sidebar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .cart-sidebar h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .cart-items {
+            margin-bottom: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-name {
+            flex: 1;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .cart-item-qty button {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .cart-total {
+            border-top: 2px solid #eee;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .cart-total-price {
+            font-size: 1.2rem;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+        }
+
+        .orders-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .order-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-card h4 {
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        .order-card p {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .home-page {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .home-page h1 {
+            font-size: 2.5rem;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        .home-page p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .menu-container {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-sidebar {
+                position: static;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🍔 Food Delivery</div>
+        <div class="nav-links" id="navLinks">
+            <a href="#" onclick="showPage('home')">Home</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div class="page active" id="homePage">
+            <div class="home-page">
+                <h1>Welcome to Food Delivery App</h1>
+                <p>Fast, easy, and delicious food delivery at your doorstep</p>
+                <p>Browse restaurants, place orders, and track deliveries in real-time</p>
+                <button onclick="showPage('restaurants')">Browse Restaurants</button>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div class="page" id="loginPage">
+            <div class="auth-container">
+                <h1>Login</h1>
+                <div id="loginError"></div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password:</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit">Login</button>
+                </form>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Demo: john@example.com / password123
+                </p>
+            </div>
+        </div>
+
+        <!-- Restaurants Page -->
+        <div class="page" id="restaurantsPage">
+            <h2>Restaurants</h2>
+            <div id="restaurantError"></div>
+            <div class="restaurants-grid" id="restaurantsList"></div>
+        </div>
+
+        <!-- Menu Page -->
+        <div class="page" id="menuPage">
+            <button class="back-btn" onclick="showPage('restaurants')">← Back to Restaurants</button>
+            <h2 id="restaurantName"></h2>
+            <p id="restaurantDesc"></p>
+            <div class="menu-container">
+                <div class="menu-grid" id="menuList"></div>
+                <div class="cart-sidebar">
+                    <h3>Order Summary</h3>
+                    <div class="cart-items" id="cartItems"></div>
+                    <div class="cart-total">
+                        <div class="cart-total-price" id="cartTotal">Total: $0.00</div>
+                        <button class="checkout-btn" onclick="checkout()" id="checkoutBtn" disabled>Proceed to Checkout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Page -->
+        <div class="page" id="ordersPage">
+            <h2>My Orders</h2>
+            <div id="orderError"></div>
+            <div class="orders-list" id="ordersList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let currentRestaurant = null;
+        let cart = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUser();
+            updateNav();
+        });
+
+        async function loadUser() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const res = await fetch(`${API_URL}/users/profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (res.ok) {
+                        currentUser = await res.json();
+                    } else {
+                        localStorage.removeItem('token');
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+
+        function updateNav() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.innerHTML = '';
+            
+            if (currentUser) {
+                navLinks.innerHTML = `
+                    <a href="#" onclick="showPage('home')">Home</a>
+                    <a href="#" onclick="showPage('restaurants')">Restaurants</a>
+                    <a href="#" onclick="showPage('orders')">Orders</a>
+                    <span>${currentUser.full_name}</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <a href="#" onclick="showPage('home')">Home</a>
+                    <button onclick="showPage('login')">Login</button>
+                `;
+            }
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const pageEl = document.getElementById(page + 'Page');
+            if (pageEl) {
+                pageEl.classList.add('active');
+                if (page === 'restaurants') loadRestaurants();
+                if (page === 'orders') loadOrders();
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('token', data.access_token);
+                    currentUser = data.user;
+                    updateNav();
+                    showPage('home');
+                } else {
+                    const data = await res.json();
+                    errorDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (e) {
+                errorDiv.innerHTML = `<div class="error">Error: ${e.message}</div>`;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            currentUser = null;
+            cart = [];
+            updateNav();
+            showPage('home');
+        }
+
+        async function loadRestaurants() {
+            const list = document.getElementById('restaurantsList');
+            list.innerHTML = '<div class="loading">Loading restaurants...</div>';
+
+            try {
+                const res = await fetch(`${API_URL}/restaurants`);
+                const data = await res.json();
+                list.innerHTML = data.restaurants.map(r => `
+                    <div class="restaurant-card" onclick="selectRestaurant(${r.id}, '${r.name}', '${r.description}')">
+                        <div class="restaurant-image">🏪</div>
+                        <div class="restaurant-info">
+                            <h3>${r.name}</h3>
+                            <p>${r.cuisine_type}</p>
+                            <p>⭐ ${r.rating} | 🚗 $${r.delivery_fee} | ${r.estimated_delivery_time} min</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = `<div class="error">Error loading restaurants</div>`;
+            }
+        }
+
+        async function selectRestaurant(id, name, desc) {
+            currentRestaurant = { id, name, desc };
+            document.getElementById('restaurantName').textContent = name;
+            document.getElementById('restaurantDesc').textContent = desc;
+            cart = [];
+            updateCart();
+            loadMenu(id);
+            showPage('menu');
+        }
+
+        async function loadMenu(restaurantId) {
+            const list = document.getElementById('menuList');
+            list.innerHTML = '<div class="loading">Loading menu...</div>';
+
+            try {
+                const res = await fetch(`${API_URL}/restaurants/${restaurantId}/menu`);
+                const data = await res.json();
+                list.innerHTML = data.items.map(item => `
+                    <div class="menu-item">
+                        <div class="menu-item-image">🍽️</div>
+                        <div class="menu-item-info">
+                            <h4>${item.name}</h4>
+                            <p>${item.description}</p>
+                            <div class="menu-item-footer">
+                                <span class="price">$${item.price}</span>
+                                <button class="add-btn" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = `<div class="error">Error loading menu</div>`;
+            }
+        }
+
+        function addToCart(id, name, price) {
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartDiv = document.getElementById('cartItems');
+            const totalDiv = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (cart.length === 0) {
+                cartDiv.innerHTML = '<p style="color: #666;">No items</p>';
+                totalDiv.textContent = 'Total: $0.00';
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            let total = 0;
+            cartDiv.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-name">
+                            <strong>${item.name}</strong><br>
+                            <small>$${item.price}</small>
+                        </div>
+                        <div class="cart-item-qty">
+                            <button onclick="updateQty(${item.id}, -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="updateQty(${item.id}, 1)">+</button>
+                        </div>
+                        <div>$${itemTotal.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            totalDiv.textContent = `Total: $${total.toFixed(2)}`;
+            checkoutBtn.disabled = false;
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+                updateCart();
+            }
+        }
+
+        async function checkout() {
+            if (!currentUser) {
+                showPage('login');
+                return;
+            }
+            if (cart.length === 0) return;
+
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        restaurant_id: currentRestaurant.id,
+                        delivery_address: currentUser.address || '123 Main St',
+                        items: cart.map(item => ({
+                            menu_item_id: item.id,
+                            quantity: item.quantity
+                        }))
+                    })
+                });
+
+                if (res.ok) {
+                    alert('Order placed successfully!');
+                    cart = [];
+                    loadOrders();
+                    showPage('orders');
+                } else {
+                    alert('Error placing order');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function loadOrders() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showPage('login');
+                return;
+            }
+
+            const list = document.getElementById('ordersList');
+            list.innerHTML = '<div class="loading">Loading orders...</div>';
+
+            try {
+                const res = await fetch(`${API_URL}/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                list.innerHTML = data.orders.length === 0 
+                    ? '<p style="color: #666;">No orders yet</p>'
+                    : data.orders.map(o => `
+                        <div class="order-card">
+                            <h4>Order #${o.id}</h4>
+                            <p><strong>Status:</strong> ${o.status}</p>
+                            <p><strong>Total:</strong> $${o.total_amount}</p>
+                            <p><strong>Items:</strong> ${o.items.length}</p>
+                        </div>
+                    `).join('');
+            } catch (e) {
+                list.innerHTML = `<div class="error">Error loading orders</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
