@@ -21,7 +21,7 @@ class User(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relationships
-    orders = db.relationship('Order', backref='customer', lazy=True)
+    orders = db.relationship('Order', foreign_keys='Order.user_id', backref='customer', lazy=True)
     
     def set_password(self, password):
         """Hash and set password"""
